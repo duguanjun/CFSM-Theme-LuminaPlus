@@ -37,6 +37,7 @@ import {
   TRAFFIC_SLIVER_RATIO,
 } from "./nodeCardShared";
 import { IpStackBadges } from "./IpStackBadges";
+import { PingChartDialog } from "./PingChartDialog";
 import { HealthBucketTooltip } from "./HealthBucketTooltip";
 import { SingleLineName } from "./PingLineSwitcher";
 import { MultiPingStatus } from "./MultiPingStatus";
@@ -60,6 +61,12 @@ export const NodeCard = memo(function NodeCard({
   const redrawKey = `${resolvedAppearance}:${colorsVersion}`;
   const themeSettings = useThemeSettings();
   const model = useNodeCardModel(uuid, { includeMultiPing: true });
+  const [pingDialogOpen, setPingDialogOpen] = useState(false);
+  const showPingChart = themeSettings.isReady && themeSettings.showPingChart;
+  const openPingDialog = useCallback(() => {
+    if (showPingChart) setPingDialogOpen(true);
+  }, [showPingChart]);
+  const closePingDialog = useCallback(() => setPingDialogOpen(false), []);
 
   if (!model.node) {
     return (
@@ -159,6 +166,7 @@ export const NodeCard = memo(function NodeCard({
               lines={homepagePingLines}
               density="large"
               className="card-metric-section"
+              onOpenPingDialog={showPingChart ? openPingDialog : undefined}
             />
           ) : (
             <NodeHealthSection
@@ -172,6 +180,7 @@ export const NodeCard = memo(function NodeCard({
               pingError={pingError}
               latencyColor={latencyColor}
               lossColor={lossColor}
+              onOpenPingDialog={showPingChart ? openPingDialog : undefined}
             />
           )}
         </div>
@@ -184,6 +193,12 @@ export const NodeCard = memo(function NodeCard({
           renewalPrice={renewalPrice}
         />
       </div>
+      <PingChartDialog
+        uuid={uuid}
+        nodeName={node.name}
+        open={pingDialogOpen}
+        onClose={closePingDialog}
+      />
     </article>
   );
 });
@@ -211,7 +226,7 @@ function NodeCardHeader({
             {node.name}
           </Link>
         </div>
-        {(subtitle || node.ipv4 || node.ipv6) && (
+        {(subtitle || node.ipv4 || node.ipv6 || node.os || node.arch) && (
           <div className="server-card-subtitle-row">
             {subtitle && (
               <span className="server-card-subtitle" title={subtitle}>
@@ -219,6 +234,14 @@ function NodeCardHeader({
               </span>
             )}
             <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} />
+            {(node.os || node.arch) && (
+              <span
+                className="server-card-os-arch"
+                title={[node.os, node.arch].filter(Boolean).join(" • ")}
+              >
+                {[node.os, node.arch].filter(Boolean).join(" • ")}
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -420,6 +443,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
   pingError,
   latencyColor,
   lossColor,
+  onOpenPingDialog,
 }: {
   uuid: string;
   ping: PingOverviewItem;
@@ -431,6 +455,7 @@ const NodeHealthSection = memo(function NodeHealthSection({
   pingError: boolean;
   latencyColor: string;
   lossColor: string;
+  onOpenPingDialog?: () => void;
 }) {
   const [hoveredLatencyIndex, setHoveredLatencyIndex] = useState<number | null>(null);
   const [hoveredLossIndex, setHoveredLossIndex] = useState<number | null>(null);
@@ -459,7 +484,13 @@ const NodeHealthSection = memo(function NodeHealthSection({
     : null;
 
   return (
-    <div className="card-metric-section server-health-grid">
+    <div
+      className={clsx(
+        "card-metric-section server-health-grid",
+        onOpenPingDialog && "ping-dialog-trigger",
+      )}
+      onClick={onOpenPingDialog}
+    >
       <div className="server-health-block">
         <div className="server-health-head">
           <div className="server-health-label">

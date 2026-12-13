@@ -1,0 +1,103 @@
+/* 首页卡片点延迟区弹出的 Ping 图表。z-index 压过快捷栏（90），低于要用户做决定的打断提示（120）。 */
+.ping-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(9, 9, 11, 0.45);
+  backdrop-filter: blur(2px);
+}
+
+.ping-dialog-panel {
+  width: 100%;
+  max-width: 920px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 16px;
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.45);
+}
+
+/* 图表本体自带一层 instance-panel 卡片，弹窗里去掉，避免双层边框。 */
+.ping-dialog-panel .instance-panel {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.ping-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ping-dialog-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 720;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ping-dialog-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--fill-tertiary);
+  color: var(--text-secondary);
+}
+
+.ping-dialog-close:hover {
+  background: var(--fill-secondary);
+  color: var(--text-primary);
+}
+
+.ping-dialog-ranges {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.ping-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.ping-dialog-detail-link {
+  color: var(--accent-strong);
+  font-size: 13px;
+  font-weight: 660;
+}
+
+/* 卡片延迟区可点开弹窗时的手型提示。 */
+.ping-dialog-trigger {
+  cursor: pointer;
+}
+
+@media (max-width: 720px) {
+  .ping-dialog-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .ping-dialog-panel {
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 14px;
+  }
+}

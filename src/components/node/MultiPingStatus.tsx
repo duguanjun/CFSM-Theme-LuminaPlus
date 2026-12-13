@@ -164,11 +164,14 @@ export const MultiPingStatus = memo(function MultiPingStatus({
   lines,
   density,
   className,
+  onOpenPingDialog,
 }: {
   uuid: string;
   lines: HomepagePingDisplayLine[];
   density: MultiPingStatusDensity;
   className?: string;
+  /** 点延迟区弹出 Ping 图表；线路名按钮自己 stopPropagation，换线路不会误开。 */
+  onOpenPingDialog?: () => void;
 }) {
   const { resolvedAppearance } = usePreferences();
   const colorsVersion = useMetricColorsVersion();
@@ -176,9 +179,15 @@ export const MultiPingStatus = memo(function MultiPingStatus({
 
   return (
     <div
-      className={clsx("multi-ping-status", `is-${density}`, className)}
+      className={clsx(
+        "multi-ping-status",
+        `is-${density}`,
+        className,
+        onOpenPingDialog && "ping-dialog-trigger",
+      )}
       role="group"
       aria-label={t("multi.groupLabel")}
+      onClick={onOpenPingDialog}
     >
       <div className="multi-ping-columns">
         <MultiPingMetricColumn

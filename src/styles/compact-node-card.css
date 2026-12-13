@@ -776,3 +776,50 @@
     gap: 7px;
   }
 }
+
+/* chips 行最右侧的系统版本与架构，如「Debian 13 • amd64」。tag lane 是 flex:1，
+   没有 tag 时靠 margin-left:auto 推到最右；空间不够时先省略号截断自己，不挤标签。 */
+.compact-node-os-arch {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 指标详情常显位：桌面不显示（详情走悬停气泡），手机上显示在标签与数值中间，
+   不用再点一下才看得到核数 / 已用总量 / 三档负载。 */
+.compact-node-gauge-inline-detail {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .compact-node-gauge-inline-detail {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-tertiary);
+    font-size: 10px;
+    font-weight: 560;
+    line-height: 1.15;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 详情已常显，点按气泡在手机上不再出现，免得和常显文字重复。 */
+  .compact-node-gauge .node-metric-tip {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .compact-node-gauge-label {
+    flex: 0 0 auto;
+  }
+}

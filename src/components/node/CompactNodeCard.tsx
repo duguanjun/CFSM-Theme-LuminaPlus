@@ -1,5 +1,5 @@
 import { t } from "@/i18n";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -40,6 +40,7 @@ import {
 } from "./nodeCardShared";
 import { IpStackBadges } from "./IpStackBadges";
 import { MetricDetailTip, useMetricDetailTip } from "./MetricDetailTip";
+import { PingChartDialog } from "./PingChartDialog";
 import type {
   NodeInfo,
   NodeMetrics,
@@ -66,6 +67,7 @@ function CompactGauge({
   label,
   value,
   detail,
+  inlineDetail,
   color,
   fraction,
 }: {
@@ -73,6 +75,8 @@ function CompactGauge({
   label: string;
   value: string;
   detail?: string;
+  /** 手机上常显在标签与数值中间的详情（CSS 控制只在窄屏出现），桌面仍走点按/悬停气泡。 */
+  inlineDetail?: string;
   color: string;
   fraction: number;
 }) {
@@ -98,6 +102,9 @@ function CompactGauge({
           {icon}
           <span>{label}</span>
         </span>
+        {inlineDetail && (
+          <span className="compact-node-gauge-inline-detail tabular">{inlineDetail}</span>
+        )}
         <strong className="tabular">{value}</strong>
       </div>
       <div className="compact-node-gauge-track" aria-hidden />
@@ -387,11 +394,14 @@ function CompactNodeChips({
   tags,
   ipv4,
   ipv6,
+  osArch,
 }: {
   subtitle: string;
   tags: CompactTag[];
   ipv4?: string | null;
   ipv6?: string | null;
+  /** 行最右侧的系统版本与架构，如「Debian 13 • amd64」。 */
+  osArch?: string;
 }) {
   // 完整 tag 列表挂在 lane 的 tooltip 上;chip 不带自己的 title,hover 会穿透到 lane 上 ——
   // 被裁剪 lane 折行挤出去的 tag 就靠这个保持可见,不用显示"+N"角标。
@@ -418,6 +428,11 @@ function CompactNodeChips({
           ))}
         </div>
       )}
+      {osArch && (
+        <span className="compact-node-os-arch" title={osArch}>
+          {osArch}
+        </span>
+      )}
     </div>
   );
 }
@@ -436,6 +451,7 @@ function CompactNodeVitals({
         label="CPU"
         value={formatCompactPercent(node.cpuPct)}
         detail={`${node.cpuPct.toFixed(2)}% · ${t("metric.cpuCores", { n: node.cpu_cores || 0 })}`}
+        inlineDetail={t("metric.cpuCores", { n: node.cpu_cores || 0 })}
         fraction={node.cpuPct / 100}
         color="var(--progress-cpu)"
       />
@@ -444,6 +460,7 @@ function CompactNodeVitals({
         label={t("metric.memory")}
         value={formatCompactPercent(node.ramPct)}
         detail={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`}
+        inlineDetail={`${formatBytes(node.ramUsed)} / ${formatBytes(node.ramTotal)}`}
         fraction={node.ramPct / 100}
         color="var(--progress-memory)"
       />
@@ -452,6 +469,7 @@ function CompactNodeVitals({
         label={t("metric.disk")}
         value={formatCompactPercent(node.diskPct)}
         detail={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`}
+        inlineDetail={`${formatBytes(node.diskUsed)} / ${formatBytes(node.diskTotal)}`}
         fraction={node.diskPct / 100}
         color="var(--progress-disk)"
       />
@@ -460,6 +478,7 @@ function CompactNodeVitals({
         label={t("metric.load")}
         value={node.load1.toFixed(2)}
         detail={`${node.load1.toFixed(2)} / ${node.load5.toFixed(2)} / ${node.load15.toFixed(2)}`}
+        inlineDetail={`${node.load1.toFixed(2)} / ${node.load5.toFixed(2)} / ${node.load15.toFixed(2)}`}
         fraction={loadFraction}
         color="var(--progress-load)"
       />
@@ -646,6 +665,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
   hasRealHomepagePingBinding,
   pingLoading,
   pingError,
+  onOpenPingDialog,
 }: {
   uuid: string;
   ping: PingOverviewItem;
@@ -655,6 +675,7 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
   hasRealHomepagePingBinding: boolean;
   pingLoading: boolean;
   pingError: boolean;
+  onOpenPingDialog?: () => void;
 }) {
   // 已绑定但无样本时显示"无样本",未绑定时显示"未配置" —— 见 pingEmptyLabels。
   const { text: emptyText } = pingEmptyLabels(
@@ -664,13 +685,14 @@ const CompactNodeHealth = memo(function CompactNodeHealth({
   );
   return (
     <div
-      className="compact-node-bottom"
+      className={clsx("compact-node-bottom", onOpenPingDialog && "ping-dialog-trigger")}
       data-ping-state={ping.loadState ?? "ready"}
       title={
         pingError && (ping.lastValue != null || ping.loss != null)
           ? t("card.pingStale")
           : undefined
       }
+      onClick={onOpenPingDialog}
     >
       <CompactHealthItem
         label={
@@ -708,6 +730,12 @@ export const CompactNodeCard = memo(function CompactNodeCard({
     includeMultiPing: true,
   });
   const themeSettings = useThemeSettings();
+  const [pingDialogOpen, setPingDialogOpen] = useState(false);
+  const showPingChart = themeSettings.isReady && themeSettings.showPingChart;
+  const openPingDialog = useCallback(() => {
+    if (showPingChart) setPingDialogOpen(true);
+  }, [showPingChart]);
+  const closePingDialog = useCallback(() => setPingDialogOpen(false), []);
 
   if (!model.node) {
     return <div className="compact-node-card animate-pulse" aria-busy />;
@@ -749,7 +777,13 @@ export const CompactNodeCard = memo(function CompactNodeCard({
         node={node}
         osName={osName}
       />
-      <CompactNodeChips subtitle={subtitle} tags={footerTags} ipv4={node.ipv4} ipv6={node.ipv6} />
+      <CompactNodeChips
+        subtitle={subtitle}
+        tags={footerTags}
+        ipv4={node.ipv4}
+        ipv6={node.ipv6}
+        osArch={[node.os, node.arch].filter(Boolean).join(" • ")}
+      />
       <CompactNodeVitals node={node} loadFraction={loadFraction} />
       <CompactNodeInfoStrip
         node={node}
@@ -770,6 +804,7 @@ export const CompactNodeCard = memo(function CompactNodeCard({
           lines={homepagePingLines}
           density="compact"
           className="compact-node-bottom"
+          onOpenPingDialog={showPingChart ? openPingDialog : undefined}
         />
       ) : (
         <CompactNodeHealth
@@ -781,8 +816,15 @@ export const CompactNodeCard = memo(function CompactNodeCard({
           hasRealHomepagePingBinding={hasRealHomepagePingBinding}
           pingLoading={pingLoading}
           pingError={pingError}
+          onOpenPingDialog={showPingChart ? openPingDialog : undefined}
         />
       )}
+      <PingChartDialog
+        uuid={uuid}
+        nodeName={node.name}
+        open={pingDialogOpen}
+        onClose={closePingDialog}
+      />
     </article>
   );
 });
