@@ -6,7 +6,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  /* 上下各多留一行字的高度，弹窗整体矮一点。 */
+  padding: 40px 20px;
   background: rgba(9, 9, 11, 0.45);
   backdrop-filter: blur(2px);
 }
@@ -14,7 +15,7 @@
 .ping-dialog-panel {
   width: 100%;
   max-width: 920px;
-  max-height: calc(100dvh - 40px);
+  max-height: calc(100dvh - 80px);
   overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -107,12 +108,12 @@
 @media (max-width: 720px) {
   /* 手机上也是四边留白的完整框（上下左右都有边框和圆角），不是贴底的半截面板。 */
   .ping-dialog-overlay {
-    padding: 12px;
+    padding: 32px 12px;
   }
 
   .ping-dialog-panel {
     max-width: none;
-    max-height: calc(100dvh - 24px);
+    max-height: calc(100dvh - 64px);
     border-radius: 20px;
   }
 }

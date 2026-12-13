@@ -61,6 +61,14 @@ export function FloatingControls({
   const ViewIcon = VIEW_MODE_META[nextMode].icon;
   // 只要不在最宽松的大卡默认态,就视为"已切换"，按钮保持高亮。
   const isReducedView = mode !== "large";
+  // 外观三合一：一个按钮轮换 白天 → 自动 → 黑夜，图标显示当前模式。
+  const appearanceIndex = Math.max(
+    0,
+    APPEARANCE_OPTIONS.findIndex((option) => option.value === appearance),
+  );
+  const currentAppearance = APPEARANCE_OPTIONS[appearanceIndex];
+  const cycleAppearance = () =>
+    setAppearance(APPEARANCE_OPTIONS[(appearanceIndex + 1) % APPEARANCE_OPTIONS.length].value);
   useEffect(() => {
     onExpandedChange?.(!collapsed);
   }, [collapsed, onExpandedChange]);
@@ -86,29 +94,16 @@ export function FloatingControls({
         <div className="floating-controls-row">
           <div className="floating-controls-actions" aria-hidden={collapsed}>
             {showAppearance && (
-              <div
-                className="control-group floating-controls-appearance"
-                role="group"
+              <button
+                type="button"
+                onClick={cycleAppearance}
                 aria-label={t("quick.appearance")}
+                title={t(currentAppearance.labelKey)}
+                tabIndex={hiddenTabIndex}
+                className="control-button grid h-9 w-9 place-items-center"
               >
-                {APPEARANCE_OPTIONS.map(({ value, icon: Icon, labelKey }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setAppearance(value)}
-                    aria-label={t(labelKey)}
-                    aria-pressed={appearance === value}
-                    title={t(labelKey)}
-                    tabIndex={hiddenTabIndex}
-                    className={clsx(
-                      "control-button grid h-9 w-9 place-items-center",
-                      appearance === value && "control-toggle is-active",
-                    )}
-                  >
-                    <Icon size={16} />
-                  </button>
-                ))}
-              </div>
+                <currentAppearance.icon size={16} />
+              </button>
             )}
             {showViewMode && (
               <button
