@@ -47,13 +47,14 @@ export function FloatingControls({
   const [colorsMounted, setColorsMounted] = useState(false);
   const settingsReady = themeSettings.isReady;
   const showAdmin = settingsReady && themeSettings.enableAdminButton;
-  // 主题设置与配色都只保存在本机浏览器（第三方主题不能写后端配置），
-  // 因此对所有访客开放，各自调各自的。
-  // 哪些按钮显示由「设置 → 外观 → 快捷栏」决定；主题设置按钮不让关，否则关光了就回不到设置页。
-  const showThemeManage = settingsReady;
+  // 视图切换、配色、主题设置只给登录的站长看：访客直接看站长同步好的主题，
+  // 不给他们改（访客改的本来也只存自己浏览器，但站长不想露出设置入口）。
+  // 亮/暗外观和后台入口（登录用）对所有人保留。
+  const isAdmin = !!me?.logged_in;
+  const showThemeManage = settingsReady && isAdmin;
   const showAppearance = settingsReady && themeSettings.quickShowAppearance;
-  const showViewMode = settingsReady && themeSettings.quickShowViewMode;
-  const showColorPicker = settingsReady && themeSettings.quickShowColors;
+  const showViewMode = settingsReady && isAdmin && themeSettings.quickShowViewMode;
+  const showColorPicker = settingsReady && isAdmin && themeSettings.quickShowColors;
   const showSyncWarning = failureStreak >= 2;
   const hiddenTabIndex = collapsed ? -1 : undefined;
   const ToggleIcon = collapsed ? ChevronLeft : ChevronRight;

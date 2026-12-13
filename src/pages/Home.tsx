@@ -5,6 +5,7 @@ import { FloatingControls } from "@/components/shell/FloatingControls";
 import { Spinner } from "@/components/ui/Spinner";
 import { useNodeStoreStatus } from "@/hooks/useNode";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
+import { useAuth } from "@/hooks/useAuth";
 
 const ThemeManage = lazy(() =>
   import("@/pages/ThemeManage").then((module) => ({ default: module.ThemeManage })),
@@ -60,9 +61,20 @@ function HomeDashboard() {
 
 export function Home() {
   const [searchParams] = useSearchParams();
-  const isThemeManageView = searchParams.get("view") === "theme-manage";
+  const { data: me, isPending: authLoading } = useAuth();
+  const wantsThemeManage = searchParams.get("view") === "theme-manage";
+  // 主题设置页只给登录的站长：访客就算手输 ?view=theme-manage 也只看到首页，
+  // 看到的是站长同步好的主题。登录态还没查回来时先转圈，别闪一下设置页。
+  const isThemeManageView = wantsThemeManage && !!me?.logged_in;
 
-  // 主题设置只写本机浏览器，不需要登录态；管理后台入口另行跳转 /admin#/admin。
+  if (wantsThemeManage && authLoading) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <Spinner size={24} />
+      </div>
+    );
+  }
+
   if (isThemeManageView) {
     return (
       <Suspense
