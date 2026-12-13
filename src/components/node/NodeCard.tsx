@@ -19,7 +19,7 @@ import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useMetricColorsVersion } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
-import { formatBytes } from "@/utils/format";
+import { formatBytes, formatOsArch } from "@/utils/format";
 import {
   speedRateColor,
   trafficQuotaSegmentColor,
@@ -239,7 +239,7 @@ function NodeCardHeader({
                 className="server-card-os-arch"
                 title={[node.os, node.arch].filter(Boolean).join(" • ")}
               >
-                {[node.os, node.arch].filter(Boolean).join(" • ")}
+                {formatOsArch(node.os, node.arch)}
               </span>
             )}
           </div>

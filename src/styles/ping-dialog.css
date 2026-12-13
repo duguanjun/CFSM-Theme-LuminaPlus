@@ -19,7 +19,8 @@
   border: 1px solid var(--border);
   border-radius: 20px;
   background: var(--surface);
-  padding: 16px;
+  /* 内边距交给头/脚/内容各自带，头脚才能 sticky 贴边成框。 */
+  padding: 0;
   box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.45);
 }
 
@@ -27,15 +28,21 @@
 .ping-dialog-panel .instance-panel {
   border: 0;
   background: transparent;
+  margin: 0 16px;
   padding: 0;
 }
 
 .ping-dialog-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  border-radius: 20px 20px 0 0;
+  background: var(--surface);
+  padding: 14px 16px 10px;
 }
 
 .ping-dialog-title {
@@ -69,12 +76,21 @@
   display: flex;
   justify-content: center;
   margin-bottom: 12px;
+  padding: 0 16px;
 }
 
+/* 底部结束框：sticky 贴住弹窗底边，滚动时也始终看得到底框和查看详情入口。 */
 .ping-dialog-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   display: flex;
   justify-content: flex-end;
   margin-top: 10px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 20px 20px;
+  background: var(--surface);
+  padding: 10px 16px 14px;
 }
 
 .ping-dialog-detail-link {
@@ -89,15 +105,14 @@
 }
 
 @media (max-width: 720px) {
+  /* 手机上也是四边留白的完整框（上下左右都有边框和圆角），不是贴底的半截面板。 */
   .ping-dialog-overlay {
-    align-items: flex-end;
-    padding: 0;
+    padding: 12px;
   }
 
   .ping-dialog-panel {
     max-width: none;
-    max-height: 92dvh;
-    border-radius: 20px 20px 0 0;
-    padding: 14px;
+    max-height: calc(100dvh - 24px);
+    border-radius: 20px;
   }
 }

@@ -20,7 +20,7 @@ import { OsLogo } from "@/components/ui/OsLogo";
 import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { HOMEPAGE_PING_BUCKET_COUNT } from "@/hooks/usePingOverview";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
-import { formatBytes } from "@/utils/format";
+import { formatBytes, formatOsArch } from "@/utils/format";
 import { speedRateColor, speedRateColorFromBytes } from "@/utils/metricTone";
 import { supportsFineHover } from "@/utils/mediaQuery";
 import { formatHealthBucketTooltip } from "./pingBucketText";
@@ -782,7 +782,7 @@ export const CompactNodeCard = memo(function CompactNodeCard({
         tags={footerTags}
         ipv4={node.ipv4}
         ipv6={node.ipv6}
-        osArch={[node.os, node.arch].filter(Boolean).join(" • ")}
+        osArch={formatOsArch(node.os, node.arch)}
       />
       <CompactNodeVitals node={node} loadFraction={loadFraction} />
       <CompactNodeInfoStrip

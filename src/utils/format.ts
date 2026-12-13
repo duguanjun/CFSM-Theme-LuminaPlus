@@ -228,3 +228,17 @@ export function parseTags(raw: string | undefined | null): Array<{ label: string
       return { label: item, color: inferPlainTagColor(item) };
     });
 }
+
+/**
+ * 卡片标签行右侧的系统版本与架构短格式，如「Debian 13 • amd64」。
+ * agent 上报的 os 常带全称（Debian GNU/Linux 13 (trixie)），原样放会把标签行挤折行；
+ * 去掉 GNU/Linux 和括号里的代号，只留发行版与版本号。完整原文走 title 提示。
+ */
+export function formatOsArch(os?: string | null, arch?: string | null): string {
+  const shortOs = (os ?? "")
+    .replace(/\bGNU\/Linux\b/gi, " ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return [shortOs, (arch ?? "").trim()].filter(Boolean).join(" • ");
+}
