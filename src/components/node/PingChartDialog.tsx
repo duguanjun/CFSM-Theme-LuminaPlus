@@ -9,8 +9,8 @@ import { buildPingTimeRangeOptions } from "@/components/instance/chartShared";
 import { useAuth } from "@/hooks/useAuth";
 import { ANONYMOUS_MAX_HISTORY_HOURS } from "@/services/api";
 
-// 与详情页 Ping 页签同一套口径：默认 1 小时，未登录访客最长 24 小时，登录后最长 7 天。
-const DEFAULT_PING_HOURS = 1;
+// 默认打开就看 1 天；未登录访客最长 24 小时，登录后最长 7 天。
+const DEFAULT_PING_HOURS = 24;
 const MAX_HISTORY_HOURS = 168;
 
 /**

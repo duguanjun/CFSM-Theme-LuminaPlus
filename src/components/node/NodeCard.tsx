@@ -226,24 +226,6 @@ function NodeCardHeader({
             {node.name}
           </Link>
         </div>
-        {(subtitle || node.ipv4 || node.ipv6 || node.os || node.arch) && (
-          <div className="server-card-subtitle-row">
-            {subtitle && (
-              <span className="server-card-subtitle" title={subtitle}>
-                {subtitle}
-              </span>
-            )}
-            <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} />
-            {(node.os || node.arch) && (
-              <span
-                className="server-card-os-arch"
-                title={[node.os, node.arch].filter(Boolean).join(" • ")}
-              >
-                {formatOsArch(node.os, node.arch)}
-              </span>
-            )}
-          </div>
-        )}
       </div>
       <div className="server-card-actions">
         <Link
@@ -255,6 +237,24 @@ function NodeCardHeader({
           <OsLogo value={node.os} size={15} />
         </Link>
       </div>
+      {(subtitle || node.ipv4 || node.ipv6 || node.os || node.arch) && (
+        <div className="server-card-subtitle-row">
+          {subtitle && (
+            <span className="server-card-subtitle" title={subtitle}>
+              {subtitle}
+            </span>
+          )}
+          <IpStackBadges ipv4={node.ipv4} ipv6={node.ipv6} />
+          {(node.os || node.arch) && (
+            <span
+              className="server-card-os-arch"
+              title={[node.os, node.arch].filter(Boolean).join(" • ")}
+            >
+              {formatOsArch(node.os, node.arch)}
+            </span>
+          )}
+        </div>
+      )}
     </header>
   );
 }
